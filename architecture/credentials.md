@@ -160,7 +160,7 @@ a1 轮换回写也不会跨组。
 { "version": 1, "account": { "...": "..." } }
 ```
 
-- 文件 `0600`、目录 `0700`；
+- 独立 CLI 默认以 base64 明文保存 a1。POSIX 上新建目录使用 `0700`，凭据文件使用 `0600`。Windows 的访问权限由文件系统 ACL 决定；
 - 写盘走「临时文件 + rename」，崩溃不会留下半个 JSON；
 - 读取时校验 `version`，不认识的版本直接报错（`CREDENTIAL_CORRUPT`），不做「猜字段」。
 
@@ -174,32 +174,17 @@ interface SecretStore {
 }
 ```
 
-注入后 a1 走 `SecretStore`，JSON 里只留 `a1Ref`（如 `weqbot:account:<uin>`）；
-未注入时 a1 直接落在 `0600` 文件里。
+注入后 a1 由 `SecretStore` 实现保存，JSON 里只留 `a1Ref`。独立 CLI 当前使用上面的文件存储。
 
-::: danger Linux 降级是显式的
+## 系统密钥库候选方案
 
-没有桌面会话时走 `0600` 文件，启动时**会打印一次警告**：
+| 平台 | 候选方案 |
+| --- | --- |
+| macOS | Keychain（`SecItem`） |
+| Windows | Credential Manager（DPAPI 保护） |
+| Linux | Secret Service（`libsecret` / D-Bus） |
 
-```text
-本机无 keychain，凭据以 0600 文件存放
-```
-
-不要静默降级 —— 用户有权知道自己的 a1 是明文落盘的。
-
-:::
-
-## 三端方案
-
-| 平台 | 主方案 | 降级 |
-| --- | --- | --- |
-| macOS | Keychain（`SecItem`） | — |
-| Windows | Credential Manager（DPAPI 保护） | — |
-| Linux | Secret Service（`libsecret` / D-Bus） | 无桌面会话：`0600` 文件 + 警告 |
-
-实现候选是 `@napi-rs/keyring`（三端、预编译产物，无需自己写 napi）。不引入 `keytar`（已停止维护）。
-
-最终方案未定 —— 若将来改由 native 提供，也只是换一个实现，`CredentialVault` 契约不变。
+接入方式仍待确定，候选库包括 `@napi-rs/keyring`。
 
 ## WeQ 嵌入场景
 

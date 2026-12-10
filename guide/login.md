@@ -111,16 +111,13 @@ QQ 客户端登录后会把 a1 存在本地数据库里。WeQBot 不读 QQ 的�
 }
 ```
 
-### 权限与降级
+### 文件权限与加密
 
-| 平台 | 主方案 | 降级 |
-| --- | --- | --- |
-| macOS | Keychain | — |
-| Windows | Credential Manager | — |
-| Linux | Secret Service | 无桌面会话时：`0600` 文件 + 启动时明确警告 |
+独立 CLI 默认把 a1 以 base64 **明文保存在凭据 JSON 中**。在 POSIX 系统上，新建目录使用
+`0700`，凭据文件使用 `0600`。Windows 上由目录和文件的访问控制列表决定哪些用户能读取。
 
-注入 `SecretStore` 后，a1 进 keychain，JSON 里只留 `a1Ref`；未注入时 a1 直接落在
-`0600` 文件里 —— 这是**明确接受的降级**，不是遗漏。启动时会打印一次警告。
+宿主可以注入 `SecretStore`，此时 a1 由宿主提供的存储实现保存，JSON 只留 `a1Ref`。
+Keychain、Credential Manager 和 Secret Service 是独立 CLI 的候选方案。
 
 写盘走「临时文件 + rename」，崩溃不会留下半个 JSON。读取时校验 `version`，不认识的版本
 直接报错（`CREDENTIAL_CORRUPT`），不做「猜字段」。

@@ -19,8 +19,10 @@ weqbot --account <uin> --no-webui        # 纯 CLI，不开控制台
   令牌：wqb_xxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-打开那个链接即可 —— 令牌在 URL 的 hash 里，**不会发给服务端**，页面读完立刻把它从地址栏抹掉。
-令牌只打印在终端，不进日志、不进任何 HTTP 响应。
+在运行 WeqBot 的同一台机器上，把完整链接复制到浏览器普通标签页的地址栏。控制台禁止被 iframe
+嵌入，因此编辑器内置预览等嵌入式页面可能显示 `ERR_BLOCKED_BY_RESPONSE`。遇到这个错误时，直接用 Chrome、Edge 等浏览器打开。
+
+`#token=…` 是 URL 的片段。浏览器请求页面时会省略这个片段，前端读取后会清理地址栏，并用令牌换取控制台会话。
 
 | 选项 / 环境变量 | 说明 |
 | --- | --- |
@@ -44,6 +46,7 @@ weqbot --account <uin> --no-webui        # 纯 CLI，不开控制台
   会话是 HttpOnly + SameSite=Strict cookie，前端拿不到。
 - **CSP `default-src 'self'`**：页面里没有 inline script，头像走后端同源代理
   （`/api/avatar/:uin`，只允许 qlogo 域名，防 SSRF）。
+- **禁止嵌入**：`Content-Security-Policy: frame-ancestors 'none'` 和 `X-Frame-Options: DENY` 禁止用 iframe 加载控制台。
 - **敏感值脱敏**：日志与 action 参数里的 skey / pskey / cookie / clientKey / a1 / secToken
   在写进观测缓冲前就替换成 `***`。
 
@@ -64,7 +67,7 @@ weqbot --account <uin> --no-webui        # 纯 CLI，不开控制台
 环境检查卡上的每一项都带**来源标记**：`手动` / `环境变量` / `协议注册` / `注册表` / `Spotlight` / `自动`。
 来源是自动探测但结果是错的（或者干脆找不到）时，在「安装目录」和「数据根」两个输入框里直接填路径：
 
-- 可以在**设置页填写**，保存后会写回 `--config` 指向的配置文件（`qq.installDir` / `qq.dataDir`）；
+- 可以在**设置页填写**。指定 `--config` 时会写回 `qq.installDir` / `qq.dataDir`，否则只在当前进程内生效；
 - 也可以设环境变量：`WEQBOT_QQ_INSTALL_DIR`（安装根）、`WEQBOT_QQ_ROOT`（数据根）。
 
 优先级是 **设置页 / 配置 > 环境变量 > 自动探测**。填错层级不会报错 —— 比如把
@@ -93,8 +96,9 @@ pnpm build:webui                            # 构建 dist/，由控制台服务�
 
 ## 配置落点
 
-网络页保存时：
+登录后可在网络页保存当前账号的 OneBot 配置。保存时会按新配置重启适配器，启动失败会回滚并报错。
+成功应用后，配置会写到 `--config` 指定文件中的 `onebotByUin[QQ号]`，并保留其他账号的配置。
+未指定 `--config` 时，网络设置只在当前进程内生效，重启后需重新设置。
 
-1. 先停旧适配器 → 按新配置起；起不来会**回滚**上一份并报错（不能因为改错端口把 OneBot 面搞没）；
-2. 成功后才写回 `--config` 指定的文件 —— 只替换 `onebot` 这一块，其余键原样保留，
-   用 `.tmp` + rename 原子写。
+需要跨重启保留设置时，先准备一份已有的 JSON 配置文件（最简内容为 `{}`），再用
+`pnpm dev -- --config ./weqbot.json` 启动源码版，或向发布包的启动器传入 `--config ./weqbot.json`。

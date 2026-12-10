@@ -9,7 +9,7 @@ WeqBot 是一个**独立的 QQ bot 框架**：自己完成登录、上线注册�
 
 | 形态 | 原生组件 | 入口 | 状态 |
 | --- | --- | --- | --- |
-| 独立进程 | `nt_helper` 完整产物（`native/<platform>/<arch>/nt_helper.node`） | `@weqbot/node` | 骨架 |
+| 独立进程 | `nt_helper` 完整产物（`native/<platform>/<arch>/nt_helper.node`） | 发布包启动器或 `pnpm dev` | 可用 |
 | 嵌入 WeQ desktop | 复用 WeQ 的 full 产物，**不带 `.node`** | `--sidecar` + `@weqbot/control` | 契约已定 |
 | 测试 | 桩实现 | 任意包 | 可用 |
 
@@ -22,6 +22,7 @@ WeQ 侧是 **sidecar 子进程**，不是同进程对象注入：一个进程只
 | --- | --- |
 | 装起来、跑起来 | [下载与安装](install.md) |
 | 知道凭据从哪来、怎么换机 | [登录与凭据](login.md) |
+| 打开控制台、保存网络设置 | [控制台](console.md) |
 | 改配置（端口、日志、预检） | [配置文件](config.md) |
 | 让 NoneBot / cc-connect 连上来 | [OneBot 接入](/onebot/) |
 | 知道消息、通知、请求长什么样 | [事件推送](/events/) |
@@ -40,7 +41,8 @@ WeQ 侧是 **sidecar 子进程**，不是同进程对象注入：一个进程只
 
 ## 版本与状态标记
 
-WeqBot 尚未发布，`0.0.0` 是占位版本号。文档里统一用这几种标记：
+WeqBot 的版本和各平台预编译包见 [GitHub Releases](https://github.com/weq-devs/WeqBot/releases)。
+功能状态使用以下标记。
 
 - **已实现** —— 代码存在且通过测试，部分有真机验证（正文会写清是哪一种）；
 - **骨架** —— 接口与结构就位，核心逻辑未接通；

@@ -1,23 +1,22 @@
 # 下载与安装
 
-::: info 尚未发布
+## 下载发布包
 
-WeqBot 还没有发布版本，下表的「发布包」渠道都是**规划中**的形态。当前只能用源码运行，
-见下面的[从源码运行](#从源码运行)。
+在 [GitHub Releases](https://github.com/weq-devs/WeqBot/releases) 选择与你的系统和架构匹配的压缩包。
+目前提供 Windows x64、macOS x64 / arm64、Linux x64 / arm64。每个包都包含对应平台的完整
+`nt_helper` 原生组件和 WebUI 静态资源。
 
-:::
+| 文件名 | Node.js 要求 |
+| --- | --- |
+| 带 `-with-node` | 包内自带 Node.js，解压即可启动 |
+| 普通包 | 本机需安装 Node.js ≥ 22.12.0 |
 
-## 发布包（规划中）
+解压前可计算压缩包的 SHA-256，与同一发布页的 `SHA256SUMS.txt` 比对。Windows 可用
+`Get-FileHash <压缩包路径>`，macOS 可用 `shasum -a 256 <压缩包路径>`，Linux 可用
+`sha256sum <压缩包路径>`。
 
-| 渠道 | 形态 | 状态 |
-| --- | --- | --- |
-| Release 压缩包 | 自带原生组件的目录 | 尚未实现 |
-| Docker 镜像 | 单进程，挂载配置与凭据目录 | 尚未实现 |
-
-发布包与源码运行的区别只有一处：**原生组件从哪来**。发布包自带
-`native/<platform>/<arch>/nt_helper.node`；源码运行用 `pnpm native:fetch` 取（见下）。
-
-WeqBot **不做 slim 裁剪版**：用的就是 `nt_helper` 的完整产物，与 WeQ 同一份。
+进入解压后的目录，Windows PowerShell 运行 `.\weqbot.cmd`，macOS / Linux 运行 `./weqbot`。
+终端会打印登录链接，打开后即可在[控制台](console.md)选择账号登录。
 
 ## 从源码运行
 
@@ -58,6 +57,9 @@ cd WeqBot
 pnpm install
 ```
 
+如果还要构建文档站，克隆时加上 `--recurse-submodules`，或在已有仓库中运行
+`git submodule update --init --recursive`，然后运行 `pnpm install` 和 `pnpm docs:build`。
+
 ### 准备原生组件
 
 原生组件是**唯一**需要按平台区分的部分。按查找顺序（`packages/node/src/loader.ts`）：
@@ -75,18 +77,15 @@ pnpm native:fetch --check    # 只比对，不下载
 pnpm native:fetch --verify   # 装完在隔离子进程里 require 一次，看 getInitStatus()
 ```
 
-::: warning 开发期必须装本地构建
+::: tip 使用本地构建
 
-`native/pinned.json` 锚的发布仓那份**现在**就是旧 napi 绑定构建：缺 `openSession` /
-`pushSink` / `statusSink`，只能登录换票，跑不了 mode2 上线。所以开发期要走本机 cargo 构建
-（`pnpm dev` 会自动找，见上）。等发布仓补上新绑定后，这条限制自然消失。
-
-手动装本地构建：
+一般用 `pnpm native:fetch` 安装 `native/pinned.json` 锁定的构建。用
+`pnpm dev:cli --print-capabilities` 可以确认当前构建是否具备 `openSession`、`pushSink` 和
+`statusSink`。如果对应平台的发布资产不可用、缺少需要的能力，或正在开发 `nt_helper`，可以使用本地构建。
+`pnpm dev` 会尝试从同级的 `../nt_helper` 或 `NT_HELPER_DIR` 查找现有构建，也可以手动安装：
 
 ```bash
-cd ../nt_helper && cargo build --release   # 或 napi build
-cd ../WeqBot
-pnpm native:fetch --from-file ../nt_helper/index.linux-x64-gnu.node
+pnpm native:fetch --from-file <本机平台的.node文件路径>
 ```
 
 `--from-file` 不写版本锚、不写安装记录（下次 `--check` 会如实说「本地没装过」），
@@ -108,7 +107,7 @@ WeqBot 的加载器**不自己计算有效期**，也不许写死天数：天数
 
 ### 用源码直接跑
 
-开发期不需要构建，`tsx` 直接跑 TypeScript 源码：
+`pnpm dev:cli` 通过 `tsx` 运行 CLI 源码。手动启动控制台前，先运行 `pnpm build:webui` 生成前端静态资源。
 
 ```bash
 pnpm dev:cli --help                                  # 看全部参数
