@@ -5,6 +5,8 @@ WeqBot 由 9 个包组成，依赖方向单一，**没有环**。这一页讲清
 
 ## 分层
 
+协议接口专题：[QQ 运动查询与步数上报](./sports.md)。
+
 ```text
 common  ←  wire  ←  protocol  ←  session  ←  onebot
                         ↑            ↑          ↑
