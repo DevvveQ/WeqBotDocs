@@ -1,7 +1,7 @@
 # 凭据与设备档案
 
-这一页讲清楚三样东西的关系：**a1**（唯一要持久化的敏感物）、**guid**（设备标识）、
-**设备档案**（签名与风控的依据）。以及为什么 a2 / d2 / d2Key 不落盘。
+这一页讲清楚三样东西的关系：**a1**（唯一要持久化的敏感物）、**guid**（设备标识）和
+**设备档案**（签名与风控的依据），以及为什么 a2 / d2 / d2Key 不落盘。
 
 源码：`packages/session/src/credentials.ts`、`packages/session/src/vault.ts`。
 
@@ -11,7 +11,7 @@
 interface StoredAccount {
   uin: string;
   uid: string;
-  a1: Uint8Array;          // 敏感，落盘加密由宿主实现
+  a1: Uint8Array;          // 敏感；持久化时交给 SecretStore
   guid: string;            // 32 位小写 hex
   group: 'local' | 'self'; // 账号分组，见下一节
   device: {
@@ -164,7 +164,7 @@ a1 轮换回写也不会跨组。
 - 写盘走「临时文件 + rename」，崩溃不会留下半个 JSON；
 - 读取时校验 `version`，不认识的版本直接报错（`CREDENTIAL_CORRUPT`），不做「猜字段」。
 
-### `SecretStore`：宿主注入的加密出口
+### `SecretStore`：Vault 的加密出口
 
 ```ts
 interface SecretStore {
@@ -174,7 +174,9 @@ interface SecretStore {
 }
 ```
 
-注入后 a1 由 `SecretStore` 实现保存，JSON 里只留 `a1Ref`。独立 CLI 当前使用上面的文件存储。
+`FileCredentialVault` 可以接收宿主注入的 `SecretStore`。此时账号 JSON 仍由 vault 写入，
+a1 交给 `SecretStore` 保存，JSON 里只留 `a1Ref`。没有注入时，独立 CLI 和其他调用方使用
+上面的明文凭据文件。
 
 ## 系统密钥库候选方案
 
@@ -184,14 +186,17 @@ interface SecretStore {
 | Windows | Credential Manager（DPAPI 保护） |
 | Linux | Secret Service（`libsecret` / D-Bus） |
 
-接入方式仍待确定，候选库包括 `@napi-rs/keyring`。
+`@napi-rs/keyring` 是未采用的候选库。当前实现不依赖它：`SecretStore` 只定义 get/set/delete
+能力，由宿主提供后端；独立 CLI 尚未接入系统密钥库。正式采用前需要确认候选库覆盖项目
+目标平台，能以异步接口完成凭据读写与删除，并核验发行产物的依赖与打包方式。
 
 ## WeQ 嵌入场景
 
-WeQ 已经有 `safeStorage`，由宿主持有 vault，sidecar **只在进程内存里保留**凭据：
+在已实现的 sidecar 形态中，CLI 创建 `FileCredentialVault` 并交给 sidecar 进程持有，
+账号的读写与持久化都由这个 vault 完成。宿主通过控制通道 `login` 交付 a1，sidecar 收到后
+将账号写入自己的 vault，`login` 的 params 不留在闭包里。控制通道的 `status` 只返回状态与
+设备档案，不含 a1，a1 也不会从 sidecar 回传。
 
-- 宿主解出 a1 → 通过控制通道 `login` 交付 → sidecar 写入自己的 vault 后**立刻从内存清掉**
-  （`login` 的 params 不在闭包里保留）；
-- 凭据永不出 sidecar：控制通道的 `status` 只返回状态与设备档案，不含 a1。
-
+宿主侧的 WeQ sidecar 集成尚未接通。按 `SecretStore` 契约，宿主可以提供以 `safeStorage`
+实现的加密后端供 vault 调用；此时凭据文件仍由 sidecar 的 vault 管理，JSON 里只留 `a1Ref`。
 详见[嵌入 WeQ](embedding.md)。
