@@ -9,13 +9,13 @@ export const nav = [
   { text: '运行原理', link: '/architecture/', activeMatch: '/architecture/' },
   { text: '事件推送', link: '/events/', activeMatch: '/events/' },
   { text: 'OneBot 接口', link: '/onebot/', activeMatch: '/onebot/' },
-  { text: '下载', link: 'https://github.com/weq-devs/WeqBot/releases' },
+  { text: '下载', link: 'https://github.com/DevvveQ/WeqBot/releases' },
   {
     text: '关于',
     items: [
-      { text: '主仓库', link: 'https://github.com/weq-devs/WeqBot' },
-      { text: '问题反馈', link: 'https://github.com/weq-devs/WeqBot/issues' },
-      { text: 'WeQ 桌面端', link: 'https://github.com/weq-devs/WeQ' },
+      { text: '主仓库', link: 'https://github.com/DevvveQ/WeqBot' },
+      { text: '问题反馈', link: 'https://github.com/DevvveQ/WeqBot/issues' },
+      { text: 'WeQ 桌面端', link: 'https://github.com/DevvveQ/WeQ' },
     ],
   },
 ];

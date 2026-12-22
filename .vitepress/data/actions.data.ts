@@ -3,7 +3,7 @@
  *
  * ## 为什么读文件而不是 import 包
  *
- * 文档站要能**独立构建**（它将来是 `weq-devs/WeqBotDocs` 这个独立仓库），
+ * 文档站要能**独立构建**（它将来是 `DevvveQ/WeqBotDocs` 这个独立仓库），
  * 不能 `import '@weqbot/onebot'` —— 那会把整个协议栈和它的依赖拖进构建。
  * 所以只消费主仓导出的 `schema/onebot-actions.json` 快照。
  *

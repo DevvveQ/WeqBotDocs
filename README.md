@@ -1,6 +1,6 @@
 # WeqBot 文档站
 
-[WeqBot](https://github.com/weq-devs/WeqBot) 的文档源文件，用 [VitePress](https://vitepress.dev/) 构建。
+[WeqBot](https://github.com/DevvveQ/WeqBot) 的文档源文件，用 [VitePress](https://vitepress.dev/) 构建。
 
 ## 内容
 

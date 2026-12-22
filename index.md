@@ -20,7 +20,7 @@ hero:
       link: /onebot/
     - theme: alt
       text: GitHub
-      link: https://github.com/weq-devs/WeqBot
+      link: https://github.com/DevvveQ/WeqBot
 
 features:
   - title: 纯协议实现

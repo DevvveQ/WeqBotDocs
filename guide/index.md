@@ -41,7 +41,7 @@ WeQ 侧是 **sidecar 子进程**，不是同进程对象注入：一个进程只
 
 ## 版本与状态标记
 
-WeqBot 的版本和各平台预编译包见 [GitHub Releases](https://github.com/weq-devs/WeqBot/releases)。
+WeqBot 的版本和各平台预编译包见 [GitHub Releases](https://github.com/DevvveQ/WeqBot/releases)。
 功能状态使用以下标记。
 
 - **已实现** —— 代码存在且通过测试，部分有真机验证（正文会写清是哪一种）；

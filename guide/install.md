@@ -2,7 +2,7 @@
 
 ## 下载发布包
 
-在 [GitHub Releases](https://github.com/weq-devs/WeqBot/releases) 选择与你的系统和架构匹配的压缩包。
+在 [GitHub Releases](https://github.com/DevvveQ/WeqBot/releases) 选择与你的系统和架构匹配的压缩包。
 目前提供 Windows x64、macOS x64 / arm64、Linux x64 / arm64。每个包都包含对应平台的完整
 `nt_helper` 原生组件和 WebUI 静态资源。
 
@@ -31,7 +31,7 @@
 ### 一键跑起来（推荐）
 
 ```bash
-git clone https://github.com/weq-devs/WeqBot.git
+git clone https://github.com/DevvveQ/WeqBot.git
 cd WeqBot
 pnpm dev
 ```
@@ -52,7 +52,7 @@ pnpm dev
 想一步步来，或者要看每一步的原始输出：
 
 ```bash
-git clone https://github.com/weq-devs/WeqBot.git
+git clone https://github.com/DevvveQ/WeqBot.git
 cd WeqBot
 pnpm install
 ```
@@ -164,7 +164,7 @@ docker run -d \
   -v ./config.json:/etc/weqbot/config.json:ro \
   -v weqbot-accounts:/var/lib/weqbot/accounts \
   -p 6700:6700 \
-  ghcr.io/weq-devs/weqbot:latest --account <uin> --config /etc/weqbot/config.json
+  ghcr.io/devvveq/weqbot:latest --account <uin> --config /etc/weqbot/config.json
 ```
 
 需要先解决的三件事（这也是它还没做的原因）：

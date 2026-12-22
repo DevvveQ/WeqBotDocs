@@ -89,10 +89,10 @@ export default defineConfig({
       },
     },
 
-    // 文档站是独立仓库（`weq-devs/WeqBotDocs`），仓库根就是 `docs/` 的内容，
+    // 文档站是独立仓库（`DevvveQ/WeqBotDocs`），仓库根就是 `docs/` 的内容，
     // 所以路径里**没有** `docs/` 前缀。这行在 submodule 化后无需改动。
     editLink: {
-      pattern: 'https://github.com/weq-devs/WeqBotDocs/edit/main/:path',
+      pattern: 'https://github.com/DevvveQ/WeqBotDocs/edit/main/:path',
       text: '在 GitHub 上编辑此页',
     },
 
@@ -114,6 +114,6 @@ export default defineConfig({
     lightModeSwitchTitle: '切换到浅色',
     darkModeSwitchTitle: '切换到深色',
 
-    socialLinks: [{ icon: 'github', link: 'https://github.com/weq-devs/WeqBot' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/DevvveQ/WeqBot' }],
   },
 });
