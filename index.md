@@ -32,7 +32,7 @@ features:
   - title: 自实现签名
     details: 无需签名服务器，本机自主实现签名（包含secToken）
   - title: 新增action
-    details: 适配更多的action(对照snowluma)，例如闪照，位置共享，泡泡消息
+    details: 适配更多的action(对照snowluma)，例如闪照、位置共享（发起 / 查询 / 退出）、泡泡消息
   - title: 纯 TypeScript
     details: TSTSTSTSTSTSTSTSTSTSTSTSTSTSTSTSTSTSTSTSTSTSTS
 ---
